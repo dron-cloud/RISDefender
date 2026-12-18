@@ -1,58 +1,50 @@
-# Malicious-RIS Defense Study with Direct LLM Baseline
+# RISDefender: Deterministic Joint O-RU and RIS Defense in Open RAN
 
-## 1. Objective
+## 1. Overview
 
-This study evaluates different defense mechanisms against malicious reconfigurable intelligent surfaces (RISs) in an O-RAN wireless system.
+RISDefender investigates malicious reconfigurable intelligent surfaces (RISs) and mitigates their impact through deterministic, measurement-validated joint O-RU beamforming and authorized-RIS phase optimization. The framework seeks to suppress illumination of untrusted RISs while preserving useful links and validating candidate commands before deployment.
 
-The study progressively evaluates:
+The research platform integrates a MATLAB physical-layer digital twin, analytic and OpenStreetMap-based ray-traced propagation, and a C++ mock O-RAN stack with a near-RT RIC/xApp. The interfaces are emulated; this is not an over-the-air hardware validation.
 
-1. baseline O-RU performance without RIS;
-2. the benefit of a legitimate RIS;
-3. degradation caused by malicious RISs;
-4. conventional O-RU/RIS adaptation;
-5. point-null beamforming;
-6. robust sector-null beamforming;
-7. direct LLM-based O-RU/RIS defense;
-8. low-complexity robust joint O-RU/RIS optimization;
-9. an oracle upper bound.
+### Getting started
 
-The main objective of introducing the LLM baseline is to determine whether an LLM can directly reason about the wireless environment and generate effective physical-layer defense decisions.
+Clone the repository and start MATLAB from its root directory. All MATLAB examples below assume that the current directory is the repository root. Run shell commands from that same directory unless otherwise indicated. MATLAB with the toolboxes required by the PHY, array and ray-tracing functions, and a C++ compiler with CMake are needed. Exact supported versions have not been established here.
 
-The LLM baseline is then compared with deterministic optimization methods in terms of wireless performance, malicious-RIS suppression, robustness, computational latency, and control feasibility.
+```bash
+git clone https://github.com/dron-cloud/RISDefender.git
+cd RISDefender
+cmake -S cpp -B cpp/build
+cmake --build cpp/build -j
+```
 
----
+## 2. Experimental scenarios
 
-# 2. Experimental Scenarios
+| ID | Scenario | Authorized RIS | Malicious RIS | Control method |
+| --- | --- | --- | --- | --- |
+| S0 | No RIS | Off | Off | Best O-RU codebook beam |
+| S1 | Authorized RIS | On | Off | Codebook beam and RIS optimization |
+| S2 | Attack without defense | On | On | Exact replay of S1 commands |
+| S3 | Conventional adaptation | On | On | 16-beam search and RIS optimization |
+| S4 | Point-null defense | On | On | Continuous directional null beamforming |
+| S5 | Robust sector-null defense | On | On | Suppression across uncertain angular sectors |
+| S6 | Joint optimization reference | On | On | Low-complexity joint O-RU/RIS optimization |
+| S7-D | RISDefender | On | On | Deterministic per-RIS validated joint optimization |
 
-| ID | Scenario                   | Legitimate RIS | Malicious RIS | Control Method                                                     |
-| -- | -------------------------- | -------------: | ------------: | ------------------------------------------------------------------ |
-| S0 | No RIS                     |            Off |           Off | Best O-RU codebook beam                                            |
-| S1 | Legitimate RIS             |             On |           Off | Codebook beam + legitimate-RIS optimization                        |
-| S2 | Malicious RIS, no defense  |             On |            On | Exact replay of S1 commands                                        |
-| S3 | Codebook adaptation        |             On |            On | 16-beam search + legitimate-RIS optimization                       |
-| S4 | Point-null defense         |             On |            On | Continuous O-RU nulls at estimated malicious-RIS directions        |
-| S5 | Robust sector-null defense |             On |            On | Continuous O-RU suppression across uncertain malicious-RIS sectors |
-| S6 | Direct LLM defense         |             On |            On | LLM-generated O-RU/RIS control strategy                            |
-| S7 | Proposed LC joint defense  |             On |            On | Low-complexity robust joint O-RU/RIS optimization                  |
-| S8 | Oracle upper bound         |             On |            On | Exact malicious-RIS information                                    |
+For paired comparisons, match geometry, channel parameters, UE trajectory, attack intervals, random seeds, transmit power, noise and interference. Separate deployment experiments use different geometries and attack intervals and should be reported separately. The geometry-aware configurations assume malicious-RIS geometry is available to the controller. Evaluate SINR, throughput, per-RIS suppression, desired-link preservation, command acceptance and latency where logged. Report attack-active averages alongside accepted-only results.
 
-All scenarios must use identical geometry, channel parameters, UE trajectory, malicious-RIS activation intervals, random seeds, transmit power, noise, and interference.
-
----
-
-# 3. S0: No RIS
+## 3. S0: No RIS
 
 S0 establishes the baseline wireless performance without either the legitimate RIS or malicious RISs.
 
-The legitimate RIS is physically disabled by setting its reflection efficiency to zero.
+The legitimate RIS is disabled in the model by setting its reflection efficiency to zero.
 
-```matlab id="4ghc14"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -83,17 +75,17 @@ S0 provides the reference for measuring the legitimate-RIS benefit.
 
 ---
 
-# 4. S1: Legitimate RIS
+## 4. S1: Legitimate RIS
 
 S1 enables the legitimate RIS while disabling all malicious RISs.
 
-```matlab id="aj7paf"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -137,7 +129,7 @@ The existing study requires S1 to retain the complete frame-level beam and RIS c
 
 ---
 
-# 5. S2: Malicious RIS Without Defense
+## 5. S2: Malicious RIS Without Defense
 
 S2 activates the malicious RISs but performs no defensive reoptimization.
 
@@ -159,13 +151,13 @@ $$
 
 MATLAB:
 
-```matlab id="7qf8wk"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -234,7 +226,7 @@ This is an important paired comparison. S2 must not reoptimize the beam or legit
 
 ---
 
-# 6. S3: Conventional Codebook Adaptation
+## 6. S3: Conventional Codebook Adaptation
 
 S3 represents conventional adaptation after malicious RISs become active.
 
@@ -248,17 +240,21 @@ O-RU codebook beams.
 
 For each beam, the legitimate-RIS phases are optimized and the command with the highest predicted useful received power is selected.
 
-```matlab id="jywfpe"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
 which runS3CodebookAdaptationStudy -all
+
+% Run S2 configuration first in the same MATLAB workspace.
+assert(exist("cfgS2","var")==1, "Run the S2 configuration first.");
+cfgS3 = cfgS2;
 
 outputFolder = fullfile( ...
     projectRoot, ...
@@ -283,7 +279,7 @@ It answers the question:
 
 ---
 
-# 7. S4: Point-Null Defense
+## 7. S4: Point-Null Defense
 
 S4 assumes that estimated malicious-RIS directions are available.
 
@@ -300,17 +296,22 @@ $$
 
 The O-RU uses continuous beamforming weights rather than selecting only from the 16-beam codebook.
 
-```matlab id="8sz3wg"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
 which runS4PointNullDefenseStudy -all
+
+% Run S2 configuration first in the same MATLAB workspace.
+assert(exist("cfgS2","var")==1, "Run the S2 configuration first.");
+cfgS4 = cfgS2;
+cfgS4.untrustedRIS.controllerKnowsGeometry = true;
 
 outputFolder = fullfile( ...
     projectRoot, ...
@@ -342,9 +343,9 @@ $$
 the physical malicious RIS may fall outside the generated null.
 
 
-# Calculate exact accepted-only results
+### Accepted-frame results
 
-```matlab id="8sz3wg"
+```matlab
 acceptedMask = ...
     resultsS4.attackMask & ...
     resultsS4.logS4.commandAccepted;
@@ -385,7 +386,7 @@ fprintf("Accepted-frame desired-array loss: %.3f dB\n", ...
 
 ---
 
-# 8. S5: Robust Sector-Null Defense
+## 8. S5: Robust Sector-Null Defense
 
 S5 addresses malicious-RIS localization uncertainty.
 
@@ -423,13 +424,13 @@ $$
 
 MATLAB:
 
-```matlab id="vpp7nq"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -506,19 +507,19 @@ $$
 
 ---
 
-# 9. S6: Proposed Optimization
+## 9. S6: Joint Optimization Reference
 
 
-with interface:
+Run the joint optimization reference as follows:
 
-```matlab id="sq0gvr"
+```matlab
 
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -598,88 +599,16 @@ resultsS6 = runS6ProposedJointOptimizationStudy( ...
 
 ---
 
-# 13. LLM Configuration
+## 10. RISDefender: deterministic per-RIS defense
 
-Use the existing GPT-OSS infrastructure.
+The final algorithm uses a fixed deterministic strategy set, regularized untrusted-subspace suppression, hardware-constrained phase refinement, geometric candidate ranking, and separate selection and validation measurements. See the complete close-RIS configuration in Section 13 for the explicit parameter settings. The legacy MATLAB function and output-field names are retained for compatibility with the existing implementation.
 
-```matlab id="i8b2qj"
-clear functions
-close all
-rehash toolboxcache
+For each malicious RIS, a candidate must satisfy either the configured absolute gain limit or the configured minimum gain reduction. Desired-link and authorized-RIS illumination losses are constrained separately. Candidate deployment requires a measured improvement over the current serving command.
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
-
-addpath(genpath(fullfile(projectRoot,"matlab")));
-
-which runS6ProposedJointOptimizationStudy -all
-which runS7LLMGuidedBeamSynthesisStudy -all
-
-% Numerical algorithm settings
-cfgS7.defense.regularizationParameter = 1e-3;
-
-cfgS7.defense.maximumPhaseOptimizationSweeps = 4;
-
-cfgS7.defense.minimumFeasibleCandidateCount = 4;
-
-cfgS7.defense.includeDeterministicCandidates = false;
-
-% Keep the previously defined scientific constraints.
-cfgS7.defense.minimumNullReductionDb = 2.0;
-cfgS7.defense.maximumDesiredLossDb = 1.5;
-cfgS7.defense.maximumAuthorizedRISIlluminationLossDb = 1.5;
-cfgS7.defense.minimumMeasuredRecoveryDb = 0.03;
-
-cfgS7.defense.shortlistSize = 12;
-cfgS7.defense.numberOfProbeRepetitions = 5;
-cfgS7.defense.measurementNoiseStdDb = 0.02;
-
-outputFolder = fullfile( ...
-    projectRoot, ...
-    "results", ...
-    "S7_LLM_guided_numerical_optimization");
-
-resultsS7 = runS7LLMGuidedBeamSynthesisStudy( ...
-    outputFolder,cfgS7);
-
-disp(resultsS7.roundTable)
-disp(resultsS7.defenseTable)
-
-```
-
----
-
-# 14. Detrministic No LLM 
-
-The first experiment should evaluate genuine direct LLM control:
-
-```matlab id="ojzupn"
-clear functions
-close all
-rehash toolboxcache
-
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
-
-addpath(genpath(fullfile(projectRoot,"matlab")));
-
-which runS7DeterministicNoLLMAblationStudy -all
-
-resultsNoLLM = ...
-    runS7DeterministicNoLLMAblationStudy( ...
-        outputFolder,cfgNoLLM);
-
-disp(resultsNoLLM.summaryTable)
-disp(resultsNoLLM.defenseTable)
-disp(resultsNoLLM.roundTable)
-```
-
----
-
-# 15. Beam Pattern before and after deterministic Alg
+## 11. O-RU Beam Patterns Before and After RISDefender
 
 
-```matlab id="sh9hko"
+```matlab
 %% ========================================================================
 % O-RU beam pattern before and after RISDefender
 % ========================================================================
@@ -688,14 +617,15 @@ clear functions;
 close all;
 rehash toolboxcache;
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
 which plotDeterministicBeforeAfterORUBeamPattern -all
 
 %% Make sure defenseResults exists
+% Run Section 12 or 13 first and assign its result to defenseResults.
 assert(exist("defenseResults","var")==1, ...
     "defenseResults is not available in the MATLAB workspace.");
 
@@ -726,7 +656,7 @@ open(patternResults.outputFolder);
 
 
 
-```matlab id="edagkn"
+```matlab
 
 %% ========================================================================
 % RISDefender beam adaptation at frame 200
@@ -736,6 +666,7 @@ open(patternResults.outputFolder);
 
 selectedFrame = 200;
 
+% Run Section 12 or 13 first and assign its result to defenseResults.
 assert(exist("defenseResults","var")==1, ...
     "defenseResults is not available in the workspace.");
 
@@ -1076,21 +1007,21 @@ end
 end
 ```
 
-There should be no exhaustive RIS-phase search and no expensive phase-by-phase repair procedure.
+The intended refinement is bounded rather than an exhaustive RIS-phase search.
 
 ---
 
-# 18. Deterministic NoLLM with deployment
+## 12. Spatially Separated Malicious-RIS Deployment
 
 
 
-```matlab id="g1h3zw"
+```matlab
 clear functions
 close all
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -1203,7 +1134,7 @@ disp(resultsS2.summaryTable)
 disp(resultsS2.activeEffectTable)
 disp(resultsS2.periodTable)
 
-%% Deterministic defense without LLM
+%% Deterministic RISDefender defense
 
 cfgNoLLM = cfgCommon;
 
@@ -1214,6 +1145,8 @@ resultsNoLLM = ...
 
 disp(resultsNoLLM.summaryTable)
 disp(resultsNoLLM.defenseTable)
+
+defenseResults = resultsNoLLM;
 
 %% Generate the unified polar pattern
 
@@ -1241,10 +1174,10 @@ system(sprintf( ...
 
 ---
 
-# 19. Determinstic, No LLM
+## 13. Closely Located Malicious-RIS Deployment
 
 
-```matlab id="pahdn7"
+```matlab
 %% S7-D: Deterministic per-RIS validated defense
 % Close malicious-RIS geometry experiment
 
@@ -1253,8 +1186,8 @@ close all
 clc
 rehash toolboxcache
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -1494,6 +1427,7 @@ resultsCloseRIS = ...
 disp(resultsCloseRIS.summaryTable)
 disp(resultsCloseRIS.defenseTable)
 disp(resultsCloseRIS.perRISResultsTable)
+defenseResults = resultsCloseRIS;
 
 % roundTable is intentionally not used here.
 % The updated algorithm employs one fixed deterministic strategy set.
@@ -1620,14 +1554,11 @@ fprintf("=============================================\n");
 
 ```
 
-Run a complete platform
+## 14. Platform Validation
 
-```matlab id="sln5kk"
+```matlab
 
-cd("/Users/dron/Downloads/oran_ris_twin_gptoss_testbed")
-
-addpath(genpath( ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed/matlab"));
+addpath(genpath(fullfile(pwd,"matlab")));
 
 validateRISDefenderPlatform
 
@@ -1636,9 +1567,9 @@ validateRISDefenderPlatform
 
 ---
 
-# 20. Polar beam and reflection patterns
+## 15. Polar Beam and Reflection Patterns
 
-```matlab id="sln5kk"
+```matlab
 cfg = defaultConfig();
 
 result = plotSpatialRadioBehaviorPolar(cfg);
@@ -1646,22 +1577,22 @@ result = plotSpatialRadioBehaviorPolar(cfg);
 
 and 
 
-```matlab id="sln5kk"
+```matlab
 cfg = defaultConfig();
 result = plotSpatialRadioBehavior(cfg);
 ```
 ---
 
-# 21. OpenStreetMap-based deployment and ray-traced propagation environment
+## 16. OpenStreetMap-Based Deployment and Ray-Traced Propagation
 
-```matlab id="sln5kk"
+```matlab
 
 
 clear
 clc
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 restoredefaultpath
 addpath(genpath(fullfile(projectRoot,"matlab")));
@@ -2003,30 +1934,29 @@ Open three separate Terminal windows and start the mock O-DU, O-CU, and near-RT 
 ### Terminal 1: Start the Mock O-DU
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 ./cpp/build/oran_odu_mock
 ```
 
 ### Terminal 2: Start the Mock O-CU
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 ./cpp/build/oran_ocu_mock
 ```
 
 ### Terminal 3: Start the Near-RT RIC/xApp
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
-./cpp/build/oran_ris_xapp --mock
+# Run from the repository root
+./cpp/build/oran_ris_xapp --mock --per-ris --per-ris-config cpp/config/per_ris_close_ris.cfg
 ```
 
 
 Build C++ xApp
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 
-rm -rf cpp/build
 
 cmake -S cpp -B cpp/build
 cmake --build cpp/build -j
@@ -2041,7 +1971,7 @@ O-RAN RIS xApp started in mock mode
 ```
 
 
-# Run the Closed-Loop Mock O-RAN Stack
+## 17. Run the Closed-Loop Mock O-RAN Stack
 
 This setup runs the MATLAB PHY environment together with the mock O-DU, mock O-CU, and near-RT RIC/xApp in a closed-loop measurement and control workflow.
 
@@ -2082,7 +2012,7 @@ The forward path carries KPM reports from the MATLAB PHY through the mock O-DU a
 Open Terminal 1:
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 ./cpp/build/oran_odu_mock
 ```
 
@@ -2097,7 +2027,7 @@ O-DU mock started: O-RU KPM=39000 E2 control=39004 F1->O-CU=39005
 Open Terminal 2:
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 ./cpp/build/oran_ocu_mock
 ```
 
@@ -2112,7 +2042,7 @@ O-CU mock started: F1 input=39005 E2 KPM->near-RT RIC=39001
 Open Terminal 3:
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 
 ./cpp/build/oran_ris_xapp \
   --mock \
@@ -2127,7 +2057,7 @@ The xApp receives KPM reports over UDP port `39001` and measured CSI over port `
 Open MATLAB and run:
 
 ```matlab
-cd('/Users/dron/Downloads/oran_ris_twin_gptoss_testbed')
+% Start MATLAB from the repository root.
 
 restoredefaultpath
 addpath(genpath(fullfile(pwd,'matlab')))
@@ -2176,53 +2106,49 @@ Generate channel and measurements
 The serving-state synchronization interface on UDP port `39008` keeps the xApp aligned with the current PHY serving configuration for candidate validation and fallback.
 
 
-# Experiment 1: Closed-Loop xApp Control and Actuation
+## Experiment 1: Closed-Loop xApp Control and Actuation
 
 This README describes how to rebuild the RISDefender testbed, launch the mock O-RAN components, run the closed-loop experiment, and generate the latency statistics and figures.
 
-## 1. Rebuild build the C++ stack
+### Rebuild the C++ stack
 
-After replacing the updated source files, rebuild the C++ components.
+Build the C++ components before launching the stack.
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed/cpp
+cd cpp
 
-mkdir -p build
-cd build
-
-cmake ..
-cmake --build . -j
+cmake -S . -B build
+cmake --build build -j
 ```
 
 
 
-## 2. Terminal 1: Start the Mock O-DU
-
-After replacing the updated source files, rebuild the C++ components.
+### Terminal 1: Start the Mock O-DU
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 
 ./cpp/build/oran_odu_mock
 ```
 
 
-## 2. Terminal 2: Start the Mock O-CU
+### Terminal 2: Start the Mock O-CU
 
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 
 ./cpp/build/oran_ocu_mock
 ```
 
 
-## 3. Terminal 3: Start the Near-RT RIC/xApp
+### Terminal 3: Start the Near-RT RIC/xApp
 
 
 ```bash
-cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
+# Run from the repository root
 
+mkdir -p results/mock_S7D_nearRT_RIC
 ./cpp/build/oran_ris_xapp \
   --mock \
   --per-ris \
@@ -2232,17 +2158,17 @@ cd /Users/dron/Downloads/oran_ris_twin_gptoss_testbed
 ```
 
 
-## 4. Run the Closed-Loop Experiment in MATLAB
+### Run the Closed-Loop Experiment in MATLAB
 
 
 
-```matlab id="sln5kk"
+```matlab
 clear;
 clc;
 close all;
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath(genpath(fullfile(projectRoot,"matlab")));
 
@@ -2251,15 +2177,15 @@ results = ...
 ```
 
 
-## 4. Experiment 2: Closed-loop RISDefender performance under four U-RIS attack modes
+## Experiment 2: Closed-loop RISDefender performance under four U-RIS attack modes
 
-```matlab id="sln5kk"
+```matlab
 clear;
 clc;
 close all;
 
-projectRoot = ...
-    "/Users/dron/Downloads/oran_ris_twin_gptoss_testbed";
+projectRoot = string(pwd);
+assert(isfolder(fullfile(projectRoot,"matlab")), "Start MATLAB from the repository root.");
 
 addpath( ...
     genpath( ...
@@ -2269,3 +2195,7 @@ comparisonTable = ...
     runFourAttackModesClosedLoopComparison( ...
     projectRoot);
 ```
+
+## Citation
+
+D. Ron, “RISDefender,” GitHub repository, 2026. [Online]. Available: https://github.com/dron-cloud/RISDefender
