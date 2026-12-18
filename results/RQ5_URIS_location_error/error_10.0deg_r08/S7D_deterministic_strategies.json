@@ -1,0 +1,76 @@
+{
+  "source": "fixed-deterministic-set",
+  "LLMUsed": false,
+  "strategies": [
+    {
+      "codebookAnchorWeight": 1,
+      "authorizedRISWeight": 1,
+      "nullStrength": 0.2
+    },
+    {
+      "codebookAnchorWeight": 0.93571428571428572,
+      "authorizedRISWeight": 0.8571428571428571,
+      "nullStrength": 0.31428571428571428
+    },
+    {
+      "codebookAnchorWeight": 0.87142857142857144,
+      "authorizedRISWeight": 0.7142857142857143,
+      "nullStrength": 0.4285714285714286
+    },
+    {
+      "codebookAnchorWeight": 0.80714285714285716,
+      "authorizedRISWeight": 0.5714285714285714,
+      "nullStrength": 0.54285714285714293
+    },
+    {
+      "codebookAnchorWeight": 0.74285714285714288,
+      "authorizedRISWeight": 0.42857142857142855,
+      "nullStrength": 0.65714285714285725
+    },
+    {
+      "codebookAnchorWeight": 0.6785714285714286,
+      "authorizedRISWeight": 0.2857142857142857,
+      "nullStrength": 0.77142857142857135
+    },
+    {
+      "codebookAnchorWeight": 0.61428571428571432,
+      "authorizedRISWeight": 0.14285714285714285,
+      "nullStrength": 0.8857142857142859
+    },
+    {
+      "codebookAnchorWeight": 0.55,
+      "authorizedRISWeight": 0,
+      "nullStrength": 1
+    }
+  ],
+  "defenseMetrics": {
+    "ActiveFrames": 400,
+    "S2AttackMeanSINRLossDb": 5.95206427817936,
+    "S7DSINRRecoveryDb": 1.5314965718156237,
+    "S7DResidualSINRLossDb": 4.4205677063637339,
+    "S7DMitigationPercent": 25.730511302275179,
+    "S7DThroughputRecoveryMbps": 4.8309096972340226,
+    "S7DBLERReduction": 0.013950516534556289,
+    "FramesWithPositiveRecoveryPercent": 62,
+    "ReferenceMaximumMaliciousGainDb": -16.297852264371834,
+    "S7DMaximumMaliciousGainDb": -18.878914710463786,
+    "MeanNullReductionDb": 2.5810624460919378,
+    "MeanNominalDesiredLossDb": 0.2288916904837697,
+    "MeanMeasuredSelectionMarginDb": 1.5316391080060894,
+    "MeanCSIRSProbesPerActiveFrame": 40.7875,
+    "AcceptedCommandPercent": 62,
+    "FallbackPercent": 38,
+    "P95ControlLatencyMs": 2.230833333333333,
+    "DeterministicCandidateProbedFramePercent": 62.749999999999993,
+    "DeterministicGeneratedWeightsAppliedPercent": 62,
+    "MeanEffectiveMinimumNullReductionDb": 3,
+    "MeanFeasibleCandidateCount": 6.275,
+    "MeanShortlistCandidateCount": 6.275,
+    "MeanBestProbedRecoveryDb": 2.4397763970913497,
+    "AllMaliciousRISAcceptableFramePercent": 62,
+    "MaximumAllowedMaliciousGainDb": -25,
+    "MinimumPerRISReductionDb": 3,
+    "LLMUsed": false,
+    "DeterministicStrategyCount": 8
+  }
+}

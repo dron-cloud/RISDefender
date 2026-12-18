@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/test_per_ris_restore.dir/link.d CMakeFiles/test_per_ris_restore.dir/tests/test_per_ris_restore.cpp.o -o test_per_ris_restore  libris_core.a libmatlab_optimizer_codegen.a

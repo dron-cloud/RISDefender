@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/oran_ocu_mock.dir/link.d CMakeFiles/oran_ocu_mock.dir/src/ocu_mock.cpp.o -o oran_ocu_mock

@@ -1,0 +1,339 @@
+solid oran_ris_urban_scene
+  facet normal 0 0 -1
+    outer loop
+      vertex -10 -20 -0.5
+      vertex 110 60 -0.5
+      vertex 110 -20 -0.5
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -10 -20 -0.5
+      vertex -10 60 -0.5
+      vertex 110 60 -0.5
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -10 -20 0
+      vertex 110 -20 0
+      vertex 110 60 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex -10 -20 0
+      vertex 110 60 0
+      vertex -10 60 0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex -10 -20 -0.5
+      vertex 110 -20 -0.5
+      vertex 110 -20 0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex -10 -20 -0.5
+      vertex 110 -20 0
+      vertex -10 -20 0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 110 -20 -0.5
+      vertex 110 60 -0.5
+      vertex 110 60 0
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 110 -20 -0.5
+      vertex 110 60 0
+      vertex 110 -20 0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 110 60 -0.5
+      vertex -10 60 -0.5
+      vertex -10 60 0
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 110 60 -0.5
+      vertex -10 60 0
+      vertex 110 60 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -10 60 -0.5
+      vertex -10 -20 -0.5
+      vertex -10 -20 0
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -10 60 -0.5
+      vertex -10 -20 0
+      vertex -10 60 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 35 4 0
+      vertex 55 14 0
+      vertex 55 4 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 35 4 0
+      vertex 35 14 0
+      vertex 55 14 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 35 4 14
+      vertex 55 4 14
+      vertex 55 14 14
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 35 4 14
+      vertex 55 14 14
+      vertex 35 14 14
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 35 4 0
+      vertex 55 4 0
+      vertex 55 4 14
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 35 4 0
+      vertex 55 4 14
+      vertex 35 4 14
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 55 4 0
+      vertex 55 14 0
+      vertex 55 14 14
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 55 4 0
+      vertex 55 14 14
+      vertex 55 4 14
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 55 14 0
+      vertex 35 14 0
+      vertex 35 14 14
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 55 14 0
+      vertex 35 14 14
+      vertex 55 14 14
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 35 14 0
+      vertex 35 4 0
+      vertex 35 4 14
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 35 14 0
+      vertex 35 4 14
+      vertex 35 14 14
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 15 28 0
+      vertex 28 40 0
+      vertex 28 28 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 15 28 0
+      vertex 15 40 0
+      vertex 28 40 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 15 28 18
+      vertex 28 28 18
+      vertex 28 40 18
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 15 28 18
+      vertex 28 40 18
+      vertex 15 40 18
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 15 28 0
+      vertex 28 28 0
+      vertex 28 28 18
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 15 28 0
+      vertex 28 28 18
+      vertex 15 28 18
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 28 28 0
+      vertex 28 40 0
+      vertex 28 40 18
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 28 28 0
+      vertex 28 40 18
+      vertex 28 28 18
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 28 40 0
+      vertex 15 40 0
+      vertex 15 40 18
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 28 40 0
+      vertex 15 40 18
+      vertex 28 40 18
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 15 40 0
+      vertex 15 28 0
+      vertex 15 28 18
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 15 40 0
+      vertex 15 28 18
+      vertex 15 40 18
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 68 25 0
+      vertex 80 38 0
+      vertex 80 25 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 68 25 0
+      vertex 68 38 0
+      vertex 80 38 0
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 68 25 16
+      vertex 80 25 16
+      vertex 80 38 16
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 68 25 16
+      vertex 80 38 16
+      vertex 68 38 16
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 68 25 0
+      vertex 80 25 0
+      vertex 80 25 16
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 68 25 0
+      vertex 80 25 16
+      vertex 68 25 16
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 80 25 0
+      vertex 80 38 0
+      vertex 80 38 16
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 80 25 0
+      vertex 80 38 16
+      vertex 80 25 16
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 80 38 0
+      vertex 68 38 0
+      vertex 68 38 16
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 80 38 0
+      vertex 68 38 16
+      vertex 80 38 16
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 68 38 0
+      vertex 68 25 0
+      vertex 68 25 16
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex 68 38 0
+      vertex 68 25 16
+      vertex 68 38 16
+    endloop
+  endfacet
+endsolid oran_ris_urban_scene
+

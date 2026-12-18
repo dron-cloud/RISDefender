@@ -1,0 +1,2 @@
+ScenarioID,Scenario,ControlMethod,MeanRSRPDbm,MeanSINRDb,FifthPercentileSINRDb,MeanCQI,MeanBLER,MeanThroughputMbps
+S0,No RIS,Best direct-link O-RU codebook beam,-83.971279218302,13.0287207816979,12.4767827662259,9.596,0.0279748944515401,42.7548709688249

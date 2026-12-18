@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/oran_ris_xapp.dir/link.d CMakeFiles/oran_ris_xapp.dir/src/main.cpp.o -o oran_ris_xapp  libris_core.a libmatlab_optimizer_codegen.a

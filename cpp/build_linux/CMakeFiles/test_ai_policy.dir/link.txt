@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/test_ai_policy.dir/link.d CMakeFiles/test_ai_policy.dir/tests/test_ai_policy.cpp.o -o test_ai_policy  libris_core.a libmatlab_optimizer_codegen.a

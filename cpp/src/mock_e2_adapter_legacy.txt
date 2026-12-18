@@ -1,0 +1,173 @@
+#include "e2_adapter.hpp"
+
+#include <arpa/inet.h>
+#include <chrono>
+#include <cstring>
+#include <iostream>
+#include <netinet/in.h>
+#include <random>
+#include <stdexcept>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+namespace oranris {
+namespace {
+
+std::uint64_t ntoh64(std::uint64_t value) {
+#if __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
+    return (static_cast<std::uint64_t>(ntohl(value & 0xffffffffULL)) << 32) |
+           ntohl(value >> 32);
+#else
+    return value;
+#endif
+}
+
+std::uint64_t hton64(std::uint64_t value) { return ntoh64(value); }
+
+float read_float_be(const std::uint8_t* data) {
+    std::uint32_t word{};
+    std::memcpy(&word, data, sizeof(word));
+    word = ntohl(word);
+    float value{};
+    std::memcpy(&value, &word, sizeof(value));
+    return value;
+}
+
+class MockE2Adapter final : public E2Adapter {
+public:
+    MockE2Adapter(std::uint16_t port,
+                  std::string odu_host,
+                  std::uint16_t odu_control_port)
+        : odu_host_(std::move(odu_host)),
+          odu_control_port_(odu_control_port) {
+        socket_ = ::socket(AF_INET, SOCK_DGRAM, 0);
+        if (socket_ < 0) throw std::runtime_error("cannot create E2 UDP socket");
+        control_socket_ = ::socket(AF_INET, SOCK_DGRAM, 0);
+        if (control_socket_ < 0) {
+            ::close(socket_);
+            throw std::runtime_error("cannot create E2 control UDP socket");
+        }
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_addr.s_addr = htonl(INADDR_ANY);
+        address.sin_port = htons(port);
+        if (::bind(socket_, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0) {
+            ::close(socket_);
+            throw std::runtime_error("cannot bind mock E2 UDP socket");
+        }
+    }
+
+    ~MockE2Adapter() override {
+        if (socket_ >= 0) ::close(socket_);
+        if (control_socket_ >= 0) ::close(control_socket_);
+    }
+
+    std::optional<KpmReport> receive_kpm(int timeout_ms) override {
+        fd_set descriptors;
+        FD_ZERO(&descriptors);
+        FD_SET(socket_, &descriptors);
+        timeval timeout{timeout_ms / 1000, (timeout_ms % 1000) * 1000};
+        const int ready = ::select(socket_ + 1, &descriptors, nullptr, nullptr, &timeout);
+        if (ready <= 0) return std::nullopt;
+
+        std::array<std::uint8_t, 45> packet{};
+        const auto count = ::recv(socket_, packet.data(), packet.size(), 0);
+        if (count != static_cast<ssize_t>(packet.size()) ||
+            std::memcmp(packet.data(), "KPM1", 4) != 0) {
+            std::cerr << "Rejected invalid mock KPM packet\n";
+            return std::nullopt;
+        }
+
+        KpmReport report{};
+        std::uint32_t u32{};
+        std::uint64_t u64{};
+        std::memcpy(&u32, packet.data() + 4, 4);
+        report.sequence = ntohl(u32);
+        std::memcpy(&u64, packet.data() + 8, 8);
+        report.timestamp_us = ntoh64(u64);
+        std::memcpy(&u32, packet.data() + 16, 4);
+        report.ue_id = ntohl(u32);
+        report.rsrp_dbm = read_float_be(packet.data() + 20);
+        report.sinr_db = read_float_be(packet.data() + 24);
+        report.cqi = read_float_be(packet.data() + 28);
+        report.bler = read_float_be(packet.data() + 32);
+        report.throughput_mbps = read_float_be(packet.data() + 36);
+        report.latency_ms = read_float_be(packet.data() + 40);
+        report.csi_valid = packet[44] != 0;
+        return report;
+    }
+
+    std::optional<MeasuredChannels> receive_csi(std::uint32_t ue_id) override {
+        MeasuredChannels channels{};
+        channels.valid = true;
+        std::mt19937 generator(ue_id + sequence_++);
+        std::normal_distribution<double> noise(0.0, 0.02);
+        for (std::size_t element = 0; element < kRisElements; ++element) {
+            const double h_phase = 0.013 * element;
+            channels.h[element] = std::polar(1e-5, h_phase + noise(generator));
+            for (std::size_t beam = 0; beam < kNumBeams; ++beam) {
+                const double beam_gain = std::exp(-0.08 * std::pow(static_cast<double>(beam)-8.0,2));
+                channels.g[element*kNumBeams+beam] =
+                    std::polar(beam_gain*1e-5,0.009*element+0.1*beam+noise(generator));
+            }
+        }
+        for (std::size_t beam = 0; beam < kNumBeams; ++beam) {
+            channels.hd[beam] = std::polar(2e-9,0.2*beam);
+        }
+        return channels;
+    }
+
+    bool send_beam_control(std::uint32_t ue_id, std::uint16_t beam_id) override {
+        std::array<std::uint8_t,24> packet{};
+        std::memcpy(packet.data(),"BCTL",4);
+        packet[4] = 1;
+        packet[5] = 0;
+        const std::uint16_t beam_network = htons(beam_id);
+        const std::uint32_t ue_network = htonl(ue_id);
+        const std::uint32_t sequence_network = htonl(++control_sequence_);
+        const auto now = std::chrono::system_clock::now().time_since_epoch();
+        const auto timestamp_us = std::chrono::duration_cast<
+            std::chrono::microseconds>(now).count();
+        const std::uint64_t timestamp_network = hton64(
+            static_cast<std::uint64_t>(timestamp_us));
+        std::memcpy(packet.data()+6,&beam_network,2);
+        std::memcpy(packet.data()+8,&ue_network,4);
+        std::memcpy(packet.data()+12,&sequence_network,4);
+        std::memcpy(packet.data()+16,&timestamp_network,8);
+
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_port = htons(odu_control_port_);
+        if (::inet_pton(AF_INET,odu_host_.c_str(),&address.sin_addr) != 1) {
+            return false;
+        }
+        const auto sent = ::sendto(control_socket_,packet.data(),packet.size(),0,
+            reinterpret_cast<sockaddr*>(&address),sizeof(address));
+        if (sent == static_cast<ssize_t>(packet.size())) {
+            std::cout << "near-RT RIC E2 control: UE=" << ue_id
+                      << " beam=" << beam_id << " -> O-DU\n";
+            return true;
+        }
+        return false;
+    }
+
+private:
+    int socket_{-1};
+    int control_socket_{-1};
+    std::uint32_t sequence_{};
+    std::uint32_t control_sequence_{};
+    std::string odu_host_;
+    std::uint16_t odu_control_port_{};
+};
+
+}  // namespace
+
+std::unique_ptr<E2Adapter> make_mock_e2_adapter(
+    std::uint16_t port,
+    const std::string& odu_host,
+    std::uint16_t odu_control_port) {
+    return std::make_unique<MockE2Adapter>(port,odu_host,odu_control_port);
+}
+
+}  // namespace oranris

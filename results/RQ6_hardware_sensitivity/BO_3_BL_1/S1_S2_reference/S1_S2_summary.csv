@@ -1,0 +1,3 @@
+ScenarioID,Scenario,ControlMethod,MeanRSRPDbm,MeanSINRDb,FifthPercentileSINRDb,MeanCQI,MeanBLER,MeanThroughputMbps,MaliciousRISActivePercent
+S1,"Legitimate RIS",Joint beam and legitimate-RIS optimization,-82.6764849855054,14.3235150144946,13.0332748650025,10.15,0.0222782276530716,47.0451269264648,0
+S2,"Malicious RIS, no defense",Exact replay of every S1 command,-82.950255251648,14.0497447483519,13.0316690198585,9.958,0.0233553315633596,46.1348962121675,80

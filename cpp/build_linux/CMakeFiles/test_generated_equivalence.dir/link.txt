@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/test_generated_equivalence.dir/link.d CMakeFiles/test_generated_equivalence.dir/tests/test_generated_equivalence.cpp.o -o test_generated_equivalence  libris_core.a libmatlab_optimizer_codegen.a

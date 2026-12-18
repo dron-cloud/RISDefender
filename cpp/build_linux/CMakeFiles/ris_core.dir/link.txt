@@ -1,0 +1,2 @@
+/usr/bin/ar qc libris_core.a CMakeFiles/ris_core.dir/src/ai_beam_policy.cpp.o CMakeFiles/ris_core.dir/src/generated_optimizer.cpp.o CMakeFiles/ris_core.dir/src/joint_optimizer.cpp.o CMakeFiles/ris_core.dir/src/ris_udp_client.cpp.o CMakeFiles/ris_core.dir/src/oru_weight_udp_client.cpp.o CMakeFiles/ris_core.dir/src/deterministic_per_ris_defense.cpp.o CMakeFiles/ris_core.dir/src/mock_e2_adapter_v2.cpp.o CMakeFiles/ris_core.dir/src/vendor_e2_adapter.cpp.o
+/usr/bin/ranlib libris_core.a

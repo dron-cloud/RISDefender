@@ -1,0 +1,3 @@
+MaliciousRISIndex,AzimuthDeg,ElevationDeg,ReferenceGainDb,S6JointGainDb,NullReductionDb,WorstAppliedGainDb,MeanRemainingPowerPercent,PassesAbsoluteGainLimitFramePercent,PassesRelativeReductionFramePercent,AcceptableFramePercent
+1,19.8060749370388,-11.1358947796552,-3.01892582935797,-3.01892582935797,0,-1.40107592942919,100,0,0,0
+2,-35.9092409208299,-8.85426395729339,-26.0539340416819,-26.0539340416819,0,-22.8613672004214,100,37.25,0,37.25
